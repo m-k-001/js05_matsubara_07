@@ -3,6 +3,7 @@
 // ・カメラ映像と合成するためのポケモン画像の変数
 // ・アングル設定変数
 // ・アングル設定オブジェクト
+// ・画角設定オブジェクト
 // ・カメラ映像の受け皿変数
 // ・合体映像を映す変数
 // ・Canvasに絵を描くための変数
@@ -50,6 +51,18 @@ const CAMERAWORK_RECIPES = {
     }
 };
 // --------------------------------------------
+
+
+
+// 画角設定オブジェクト--------------------------------------
+const QUALITY_SETTINGS = {
+    high: { width: 1920, height: 1080 }, // 大（フルHD）
+    medium: { width: 1280, height: 720 },  // 中（HD・バランス◎）
+    low: { width: 640, height: 480 }   // 小（軽量・長回し向け）
+};
+// ---------------------------------------------------------------
+
+
 
 // カメラ映像の受け皿------------------------
 const video = document.getElementById("camera-video");
@@ -156,7 +169,7 @@ $("#retry-btn").on("click", function () {
 
     $("#screen-result").hide();
     $("#screen-select").show();
-    
+
 });
 // -----------------------------------------
 
@@ -301,7 +314,7 @@ $("#start-rec-btn").on("click", function () {
 // ・録画機（MediaRecorder）の初期設定と、録画完了後の動画生成処理を予約する関数
 // ************************************************************************
 
-// カメラを起動する関数--------------------
+// カメラを起動する関数------------------------------------
 function startCamera() {
     if (!pokemonSpriteImg) {
         alert("図鑑番号を入力してください");
@@ -313,11 +326,24 @@ function startCamera() {
         return; // ここで処理をストップする
     }
 
+
+    // 選ばれた画質（"high" / "medium" / "low"）のサイズを取得
+    const selectedQuality = $("#quality-select").val();
+    const qualitySize = QUALITY_SETTINGS[selectedQuality];
+
+
     $("#screen-select").hide();
     $("#screen-camera").show();
 
     // ブラウザからスマホやPCのカメラ・マイクにアクセスするための標準命令（Web API）
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+    navigator.mediaDevices.getUserMedia({
+        video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: qualitySize.width },    // 画角の指定
+            height: { ideal: qualitySize.height }   // 画角の指定
+        },
+        audio: false
+    })
         // navigator：今使っているブラウザ自体（ChromeやSafariなど）を表すオブジェクト。
         // .mediaDevices：ブラウザが認識しているカメラやマイクなどの機器一覧を管理する窓口。
         // .getUserMedia(...)：ユーザー（撮影者）に許可を求めて、カメラやマイクの映像・音声データ（ストリーム）を取得する命令。

@@ -58,7 +58,7 @@ const CAMERAWORK_RECIPES = {
 const QUALITY_SETTINGS = {
     high: { width: 1920, height: 1080 }, // 大（フルHD）
     medium: { width: 1280, height: 720 },  // 中（HD・バランス◎）
-    low: { width: 640, height: 480 }   // 小（軽量・長回し向け）
+    low: { width: 640, height: 360 }   // 小（軽量・長回し向け）
 };
 // ---------------------------------------------------------------
 

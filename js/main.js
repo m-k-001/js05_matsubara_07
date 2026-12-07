@@ -209,7 +209,7 @@ $("#search-btn").on("click", function () {
         .then(function (response) {
             console.log(response);
             const name = response.data.name;
-            const image = response.data.sprites.back_default;
+            const image = response.data.sprites.versions['generation-viii']['legends-arceus'].back_default;
             $("#pokemon-name").text(name);
             // attr() メソッドは、HTML要素の属性を取得・追加・変更
             $("#pokemon-img").attr("src", image);

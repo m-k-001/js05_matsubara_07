@@ -15,6 +15,20 @@
 }
 
 
+/* 最初の画面 */
+#screen-select{
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+}
+
+#pokemon-input{
+    width: 250px;
+}
+
+
+
 /* ページ全体の余白をリセット（全画面表示で白い隙間が出ないようにする） */
 body {
     margin: 0;

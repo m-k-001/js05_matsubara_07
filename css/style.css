@@ -105,3 +105,19 @@ body {
     margin: 0 auto;
     background: #000;
 }
+
+
+/* 撮影中もアニメーションを止めないための小さな工夫 */
+/* WebP画像のポケモン用 */
+/* ブラウザには、「display: none で完全に隠された <img> は、
+節約のためにアニメーションを止めてしまう」という性質がある */
+/* そこで、「撮影画面に移ったときだけ、画面の隅っこ（1px×1pxで透明）に置いて生かしておく」という工夫 */
+.anim-keep {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    pointer-events: none;
+}

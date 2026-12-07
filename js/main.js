@@ -424,7 +424,9 @@ function drawLoop() {
     ctx.imageSmoothingEnabled = false;
     // ドット絵をボヤけさせずクッキリさせる
 
-    if (pokemonSpriteImg && pokemonSpriteImg.complete) {
+    const pokeEl = $("#pokemon-img")[0];
+
+    if (pokeEl && pokeEl.complete && pokeEl.naturalWidth > 0) {
 
         // ポケモンの大きさ（pokeSize）：canvas.width * 0.4（画面幅の40%の大きさにする）
         const pokeSize = canvas.width * 0.4;
@@ -434,7 +436,7 @@ function drawLoop() {
         const y = canvas.height - pokeSize - (canvas.height * 0.05);
 
         // ctx.drawImageブラウザにもともとある標準命令（Web API）
-        ctx.drawImage(pokemonSpriteImg, x, y, pokeSize, pokeSize);
+        ctx.drawImage(pokeEl, x, y, pokeSize, pokeSize);
         // ctx.drawImage( 画像 , 横位置x , 縦位置y , 横幅 , 縦幅 )
     }
     // 次のフレーム（約1/60秒後）を予約

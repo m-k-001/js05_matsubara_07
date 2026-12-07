@@ -7,6 +7,13 @@
 // ・合体映像を映す変数
 // ・Canvasに絵を描くための変数
 // ・描画ループをあとで止めるための管理番号変数
+// ・録画機本体を入れる箱の変数
+// ・録画データの破片を溜める空の配列
+// ・動画の形式の変数
+// ・保存ファイル名の拡張子の変数
+// ・撮影の進行状況を覚えておく変数 最初は 0 番目の【準備】からスタート
+// ・撮影の進行状況を覚えておく変数 カウントダウン中のボタン連打を防ぐ鍵
+// ・撮影の進行状況を覚えておく変数 setInterval の時計を止めるための管理番号
 // **********************************
 
 // カメラ映像と合成するためのポケモン画像の変数---------
@@ -24,18 +31,22 @@ const CAMERAWORK_RECIPES = {
         description: "ポケモンの背中を追いかけながら、ゆっくり歩こう",
         steps: [
             "【準備】ポケモンを画面下に配置してください",
-            "【1/2】ゆっくり前に歩き始めます...",
-            "【2/2】対象物に近づいてストップ！"
-        ]
+            "【1/3】ゆっくり前に歩きながら、前方を撮影",
+            "【2/3】地面を撮影",
+            "【3/3】再び、ゆっくり前に歩きながら、前方を撮影"
+        ],
+        duration: [0, 3, 3, 3]
     },
     tilt_up: {
         title: "観察",
         description: "ポケモンと色々なものを観察しましょう",
         steps: [
             "【準備】ポケモンを画面下に配置してください",
-            "【1/2】対象物の全体を撮影",
-            "【2/2】対象物の特徴的な部分をアップ"
-        ]
+            "【1/3】対象物の全体をロングで",
+            "【2/3】対象物の特徴的な部分を左側からミドルで",
+            "【3/3】対象物の特徴的な部分を右側からガン寄りで"
+        ],
+        duration: [0, 3, 3, 3]
     }
 };
 // --------------------------------------------
@@ -63,6 +74,34 @@ const ctx = canvas.getContext("2d");
 let animationId = null;
 // --------------------------------------------------
 
+// 録画機本体を入れる箱--------------------------------
+let mediaRecorder = null;
+// -------------------------------------------------
+
+// 録画データの破片を溜める空の配列----------------------
+let recordedChunks = [];
+//---------------------------------------------------- 
+
+// 動画の形式：video/mp4 または video/webm--------------
+let mimeType = "";
+// --------------------------------------------------
+
+// 保存ファイル名の拡張子：mp4 または webm-----------------
+let fileExt = "";
+// --------------------------------------------------
+
+// 撮影の進行状況を覚えておく変数 最初は 0 番目の【準備】からスタート----------------------
+let currentStep = 0;
+// ---------------------------------------------------
+
+// 撮影の進行状況を覚えておく変数 カウントダウン中のボタン連打を防ぐ鍵-----------------------
+let isRecording = false;
+// ---------------------------------------------------
+
+// 撮影の進行状況を覚えておく変数 setInterval の時計を止めるための管理番号-----------------
+let countdownTimer = null;
+// ---------------------------------------------------
+
 
 
 // *****************************
@@ -71,6 +110,7 @@ let animationId = null;
 // ・アングル決定時の表示
 // ・ポケモンを「呼び出す」ボタンが押されたときの処理
 //    （Canvas描画用の Image オブジェクトを裏側で生成）
+// ・録画ボタン（#start-rec-btn）が押されたときの処理
 // ******************************
 
 // 初期表示の切り替え-------------------
@@ -164,13 +204,70 @@ $("#search-btn").on("click", function () {
         });
 
 });
-// -------------------------------------------
+// -------------------------------------------------------------------------------
+
+
+
+// 録画ボタン（#start-rec-btn）が押されたときの処理--------------------------------------------
+$("#start-rec-btn").on("click", function () {
+
+    // 連打防止ガード
+    if (isRecording) return;
+
+    // カット番号を1つ進め、今回のガイド文と秒数を取り出す
+    currentStep++;  // 最初は 0 → 1 になる
+    const recipe = CAMERAWORK_RECIPES[selectedAngle];
+    const stepText = recipe.steps[currentStep];
+    let timeLeft = recipe.duration[currentStep];
+
+    // 録画の「開始（start）」または「再開（resume）」
+    if (currentStep === 1) {
+        mediaRecorder.start();
+    } else {
+        mediaRecorder.resume();
+    }
+
+    // 画面を「撮影中（カウントダウン）」の表示にする
+    isRecording = true;
+    $("#start-rec-btn").prop("disabled", true).text("撮影中...");
+    $("#guide-text").text(stepText + "（残り " + timeLeft + " 秒）");
+
+    // 1秒（1000ミリ秒）ごとに動くカウントダウン時計をスタート
+    countdownTimer = setInterval(function () {
+        timeLeft--; // 残り秒数を1減らす
+
+        // まだ残り秒数がある場合
+        if (timeLeft > 0) {
+            $("#guide-text").text(stepText + "（残り " + timeLeft + " 秒）");
+        } else {
+            clearInterval(countdownTimer);  // 時計を止める
+            isRecording = false;
+
+
+            // まだ次のカットが残っている場合
+            if (currentStep < 3) {
+                mediaRecorder.pause();  // 録画を一時停止
+                $("#guide-text").text("カット" + currentStep + "完了！次の準備ができたらボタンを押してください");
+                $("#start-rec-btn").prop("disabled", false).text((currentStep + 1) + "カット目を撮影開始");
+            } else {
+                $("#guide-text").text("撮影完了！動画を生成中...");
+                mediaRecorder.stop();   // 録画を完全終了 → 自動で onstop が動いて結果画面へ
+            }
+        }
+
+    }, 1000);
+
+});
+// ----------------------------------------------------------------------------------------
+
+
 
 
 // ************************************************************************
-// 関数各種
+// 自作関数各種
 // ・カメラを起動する関数：startCamera()
 // ・カメラ映像とポケモンの後ろ姿をリアルタイムで合成し続ける関数：drawLoop()
+// ・録画機（MediaRecorder）の初期設定と、録画完了後の動画生成処理を予約する関数
 // ************************************************************************
 
 // カメラを起動する関数--------------------
@@ -228,7 +325,26 @@ function startCamera() {
                 // JavaScript側でも明示的に .play() を呼んでおくとiPhone/Android両方で確実に動く）
                 video.play();
 
+                // 自作関数
                 drawLoop();
+
+                // 自作関数
+                setupRecorder();
+
+                // カメラ起動時の「最初のガイド表示（準備画面）」--------------------------------
+                // 「最初は 0 番目の準備テキストを表示して待機する」初期設定
+
+                // やり直しで戻ってきたとき用にリセット
+                currentStep = 0;
+
+                isRecording = false;
+
+                const recipe = CAMERAWORK_RECIPES[selectedAngle];
+
+                $("#guide-text").text(recipe.steps[0]);
+
+                $("#start-rec-btn").text("1カット目を撮影開始").prop("disabled", false);
+                // -------------------------------------------------------------------------
 
                 console.log(canvas.width, canvas.height);
             };
@@ -269,3 +385,62 @@ function drawLoop() {
     animationId = requestAnimationFrame(drawLoop);
 };
 // ---------------------------------------------------------------
+
+
+
+// 録画機（MediaRecorder）の初期設定と、録画完了後の動画生成処理を予約する関数-------------------------
+function setupRecorder() {
+    // 1. OS（iPhone / Android）ごとの対応動画形式を自動判別する
+    // iPhone(Safari)は mp4 に対応、Android(Chrome)などは非対応なので webm に切り替える
+    if (MediaRecorder.isTypeSupported("video/mp4")) {
+        // Web API:MediaRecorder 分類：MediaStream Recording API
+        // ブラウザ上で映像や音声のストリームを録画（レコーディング）するための機能
+        // isTypeSupported() もこのAPIに付属している機能
+        mimeType = "video/mp4";
+        fileExt = "mp4";
+    } else {
+        mimeType = "video/webm";
+        fileExt = "webm";
+    }
+
+    // 2. 合成済みの画用紙（canvas）から、1秒間30コマの動画ストリームを抜き出す
+    // （カメラの <video> を直接録るとポケモンが映らないため、必ず canvas から録る）
+    const canvasStream = canvas.captureStream(30);
+    // Web API:canvas.captureStream(30) 分類：Media Capture from DOM Elements API
+    // <canvas> に描かれている絵の動きをリアルタイムでキャプチャし、動画のストリームデータ（MediaStream）に変換する機能
+
+    // 3. 録画データの破片（チャンク）を溜める配列を空にリセットし、録画機を生成する
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(canvasStream, { mimeType: mimeType });
+
+    // 4. 録画中に動画データの破片が届くたび、配列（recordedChunks）に順番に溜め込む予約
+    mediaRecorder.ondataavailable = function (e) {
+        if (e.data.size > 0) {
+            recordedChunks.push(e.data);
+        }
+    };
+
+    // 5. 全カットが終わり、mediaRecorder.stop() が呼ばれた瞬間に実行される仕上げ処理の予約
+    mediaRecorder.onstop = function () {
+        // 溜まったデータの破片を1本の動画ファイル（Blob）に合体させる
+        const blob = new Blob(recordedChunks, { type: mimeType });
+        // Web API:new Blob(...) 分類：File API
+        // バラバラに届いた動画データの破片（バイナリデータ）をひとまとめにして、
+        // メモリ上に「1つのファイルのような塊（Binary Large Object）」を作る機能
+
+        // メモリ上の動画データにアクセスするための「一時的なURL」を発行する
+        const videoUrl = URL.createObjectURL(blob);
+        // Web API:URL.createObjectURL(blob) 分類：File API / URL API
+        // 役割：メモリ上に作った Blob データに対して、ブラウザ内だけで使える一時的なURL（blob:http://...）を発行
+
+        // 結果画面の再生用 <video> と、保存用リンクに動画URLとファイル名をセットする
+        $("#result-video").attr("src", videoUrl);
+        $("#download-link").attr("href", videoUrl).attr("download", "pokemon-movie." + fileExt);
+
+        // 撮影画面を隠して、結果プレビュー画面を表示する
+        $("#screen-camera").hide();
+        $("#screen-result").show();
+    };
+};
+// --------------------------------------------------------------------------------------------
+

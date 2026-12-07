@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link
+        href="https://googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link href="https://googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>js5</title>
+</head>
+
+<body>
+    <!-- ポケモン呼び出し画面 -->
+    <!-- 撮影するポケモンを選び、おすすめのカメラワークを確認 -->
+    <div id="screen-select">
+
+        <!-- 図鑑番号の入力欄 -->
+        <input id="pokemon-input" type="text">
+
+        <!-- 「呼び出す」ボタン -->
+        <button id="search-btn">呼び出す</button>
+
+        <img id="pokemon-img" src="" alt="">
+
+        <p id="pokemon-name"></p>
+
+        <!-- カメラワーク説明文 -->
+        <p id="camerawork-desc"></p>
+
+        <!-- アングル選択UI -->
+        <select id="angle-select">
+            <option value="" disabled selected>カメラアングルを選択</option>
+            <option value="forward">前進</option>
+            <option value="tilt_up">観察</option>
+        </select>
+
+        <!-- 「カメラを起動する」ボタン -->
+        <button id="to-camera-btn">カメラを起動する</button>
+
+
+    </div>
+
+    <!-- 撮影・合成画面 -->
+    <!-- カメラ映像とポケモンを合成し、指示通りに録画 -->
+    <div id="screen-camera">
+
+        <!-- 裏側でカメラ映像を受け取る -->
+        <video id="camera-video" playsinline muted autoplay></video>
+
+        <!-- 合成映像を映すメイン画面 -->
+        <canvas id="merge-canvas"></canvas>
+
+        <!-- 上に重ねる指示テキスト枠 -->
+        <div id="guide-text"></div>
+
+        <!-- 「撮影スタート」ボタン -->
+        <button id="start-rec-btn">撮影スタート</button>
+
+    </div>
+
+    <!-- 確認・保存画面 -->
+    <!-- 撮れた動画を見返し、スマホに保存 -->
+    <div id="screen-result">
+
+        <!-- 完成動画を再生 -->
+        <video id="result-video" controls playsinline></video>
+
+        <!-- 保存用のダウンロードリンク -->
+        <a id="download-link"></a>
+
+        <!-- 最初に戻る -->
+        <button id="retry-btn">最初に戻る</button>
+
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="./js/main.js"></script>
+
+</body>
+
+</html>

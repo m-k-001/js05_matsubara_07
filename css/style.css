@@ -3,3 +3,7 @@
     display: none;
 }
 
+/* カメラの映像は <canvas> に描き写して見せるため、元の <video> が画面に見えている必要なし */
+#camera-video{
+    display: none;
+}

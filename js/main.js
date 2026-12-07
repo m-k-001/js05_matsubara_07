@@ -107,25 +107,56 @@ let countdownTimer = null;
 // *****************************
 // 各イベント
 // ・初期表示の切り替え
+// ・最初に戻るボタンを押した処理
 // ・アングル決定時の表示
 // ・ポケモンを「呼び出す」ボタンが押されたときの処理
 //    （Canvas描画用の Image オブジェクトを裏側で生成）
 // ・録画ボタン（#start-rec-btn）が押されたときの処理
 // ******************************
 
-// 初期表示の切り替え-------------------
+// 初期表示の切り替え------------------------------------
 // 「カメラを起動する」ボタンを押すと
 // ポケモン呼び出し画面が消え、撮影・合成画面が出る
 $("#to-camera-btn").on("click", function () {
     // カメラを起動する関数
     startCamera();
 });
+// -------------------------------------------
 
-// 最初に戻るボタンを押すと
+
+// 最初に戻るボタンを押した処理---------------------------
 // 確認・保存画面が消え、ポケモン呼び出し画面が出る
 $("#retry-btn").on("click", function () {
+
+    // パラパラ漫画ループ（drawLoop）を止める
+    if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+
+
+    // スマホのカメラ電源（ランプ）をオフにする
+    if (video.srcObject) {
+        video.srcObject.getTracks().forEach(function (track) {
+            track.stop();
+        });
+        video.srcObject = null;
+    }
+
+
+    // プレビュー動画の停止 ＆ メモリ上の仮URLの破棄（お掃除）
+    const resultVideo = $("#result-video")[0];
+    resultVideo.pause();
+    if (resultVideo.src) {
+        URL.revokeObjectURL(resultVideo.src);
+        resultVideo.src = "";
+    }
+
+
+    // カウントダウンタイマー（念のため）と画面の切り替え
+    clearInterval(countdownTimer);
+
+
     $("#screen-result").hide();
     $("#screen-select").show();
+    
 });
 // -----------------------------------------
 

@@ -168,6 +168,10 @@ $("#retry-btn").on("click", function () {
 
 
     $("#screen-result").hide();
+
+    // // WebP画像のポケモン用に追加
+    $("#pokemon-img").removeClass("anim-keep").appendTo("#screen-select"); 
+
     $("#screen-select").show();
 
 });
@@ -331,6 +335,8 @@ function startCamera() {
     const selectedQuality = $("#quality-select").val();
     const qualitySize = QUALITY_SETTINGS[selectedQuality];
 
+    // WebP画像のポケモン用に追加
+    $("#pokemon-img").appendTo("body").addClass("anim-keep");
 
     $("#screen-select").hide();
     $("#screen-camera").show();

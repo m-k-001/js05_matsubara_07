@@ -340,8 +340,6 @@ function startCamera() {
     const selectedQuality = $("#quality-select").val();
     const qualitySize = QUALITY_SETTINGS[selectedQuality];
 
-    // WebP画像のポケモン用に追加
-    $("#pokemon-img").appendTo("body").addClass("anim-keep");
 
     $("#screen-select").hide();
     $("#screen-camera").show();
@@ -416,6 +414,15 @@ function startCamera() {
 
                 console.log(canvas.width, canvas.height);
             };
+
+            // スマホを横向き・縦向きに回転させてカメラの解像度が変わったときにCanvasも合わせる
+            video.onresize = function () {
+                if (!isRecording && video.videoWidth > 0 && video.videoHeight > 0) {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                }
+            };
+
         })
         .catch(function (err) {
             console.error("カメラエラー詳細:", err.name, err.message);
@@ -440,8 +447,11 @@ function drawLoop() {
     // webpFrames があればアニメーションコマ送り、なければフォールバック（pokeEl）を描画
 
     // 1. 描画サイズと位置は共通なので先に計算しておく
-    const pokeSize = canvas.width * 0.8;            // 例: 0.6（画面幅の60%に拡大）
-    const x =  -pokeSize * 0.25;         // 例: 0.12（左端から12%分はみ出させる）
+
+    const baseSize = Math.min(canvas.width, canvas.height); // 描画サイズと位置の計算（縦でも横でも短い方の辺を基準にする
+
+    const pokeSize = baseSize * 0.8;            // 例: 0.6（画面幅の60%に拡大）
+    const x = -pokeSize * 0.25;         // 例: 0.12（左端から12%分はみ出させる）
     const y = canvas.height - pokeSize + (canvas.height * 0.08);    // 例: 0.08（下端から8%分はみ出させる）
 
     // 2. アニメーションフレームがあるか、従来の静止画かで分岐する
@@ -535,7 +545,7 @@ function setupRecorder() {
 async function loadAnimatedWebP(url) {
     // 1. 非対応ブラウザ（古いiOS Safariなど）なら何もせず終了（安全装置）
     if (!("ImageDecoder" in window)) {
-        
+
         return;
     }
 

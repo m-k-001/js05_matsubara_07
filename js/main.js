@@ -440,8 +440,8 @@ function drawLoop() {
     // webpFrames があればアニメーションコマ送り、なければフォールバック（pokeEl）を描画
 
     // 1. 描画サイズと位置は共通なので先に計算しておく
-    const pokeSize = canvas.width * 0.6;            // 例: 0.6（画面幅の60%に拡大）
-    const x =  -pokeSize * 0.12;         // 例: 0.12（左端から12%分はみ出させる）
+    const pokeSize = canvas.width * 0.8;            // 例: 0.6（画面幅の60%に拡大）
+    const x =  -pokeSize * 0.25;         // 例: 0.12（左端から12%分はみ出させる）
     const y = canvas.height - pokeSize + (canvas.height * 0.08);    // 例: 0.08（下端から8%分はみ出させる）
 
     // 2. アニメーションフレームがあるか、従来の静止画かで分岐する

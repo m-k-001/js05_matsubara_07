@@ -15,6 +15,7 @@
 // ・撮影の進行状況を覚えておく変数 最初は 0 番目の【準備】からスタート
 // ・撮影の進行状況を覚えておく変数 カウントダウン中のボタン連打を防ぐ鍵
 // ・撮影の進行状況を覚えておく変数 setInterval の時計を止めるための管理番号
+// ・WebPを動画撮影時もアニメーションさせるための変数
 // **********************************
 
 // カメラ映像と合成するためのポケモン画像の変数---------
@@ -115,6 +116,11 @@ let isRecording = false;
 let countdownTimer = null;
 // ---------------------------------------------------
 
+// WebPを動画撮影時もアニメーションさせるため////////////////////////
+let webpFrames = [];     // 分解した全コマ（VideoFrame）を入れる配列
+let lastFrameTime = 0;   // 最後にコマを進めた時刻（ms）
+let frameIndex = 0;      // 現在表示しているコマの番号
+// /////////////////////////////////////////////////////////////////
 
 
 // *****************************
@@ -144,7 +150,6 @@ $("#retry-btn").on("click", function () {
     // パラパラ漫画ループ（drawLoop）を止める
     if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
 
-
     // スマホのカメラ電源（ランプ）をオフにする
     if (video.srcObject) {
         video.srcObject.getTracks().forEach(function (track) {
@@ -152,7 +157,6 @@ $("#retry-btn").on("click", function () {
         });
         video.srcObject = null;
     }
-
 
     // プレビュー動画の停止 ＆ メモリ上の仮URLの破棄（お掃除）
     const resultVideo = $("#result-video")[0];
@@ -162,15 +166,10 @@ $("#retry-btn").on("click", function () {
         resultVideo.src = "";
     }
 
-
     // カウントダウンタイマー（念のため）と画面の切り替え
     clearInterval(countdownTimer);
 
-
     $("#screen-result").hide();
-
-    // // WebP画像のポケモン用に追加
-    $("#pokemon-img").removeClass("anim-keep").appendTo("#screen-select"); 
 
     $("#screen-select").show();
 
@@ -213,7 +212,8 @@ $("#search-btn").on("click", function () {
         .then(function (response) {
             console.log(response);
             const name = response.data.name;
-            const image = response.data.sprites.versions['generation-viii']['legends-arceus'].back_default;
+            const image = response.data.sprites.versions['generation-ix'].champions.back_default
+
             $("#pokemon-name").text(name);
             // attr() メソッドは、HTML要素の属性を取得・追加・変更
             $("#pokemon-img").attr("src", image);
@@ -242,6 +242,10 @@ $("#search-btn").on("click", function () {
             // 3. ポケモンの後ろ姿URLをセットして読み込みを開始する
             // この1行が実行された瞬間に、ブラウザが裏側でインターネット経由の画像ダウンロードを開始
             pokemonSpriteImg.src = image;
+
+            // WebP用に追加/////////////////////////////
+            loadAnimatedWebP(image);
+            // /////////////////////////////
 
         })
         .catch(function (error) {
@@ -316,6 +320,7 @@ $("#start-rec-btn").on("click", function () {
 // ・カメラを起動する関数：startCamera()
 // ・カメラ映像とポケモンの後ろ姿をリアルタイムで合成し続ける関数：drawLoop()
 // ・録画機（MediaRecorder）の初期設定と、録画完了後の動画生成処理を予約する関数
+// ・アニメーションWebPを全フレーム分解して配列に格納する関数
 // ************************************************************************
 
 // カメラを起動する関数------------------------------------
@@ -430,21 +435,36 @@ function drawLoop() {
     ctx.imageSmoothingEnabled = false;
     // ドット絵をボヤけさせずクッキリさせる
 
-    const pokeEl = $("#pokemon-img")[0];
 
-    if (pokeEl && pokeEl.complete && pokeEl.naturalWidth > 0) {
+    // WebP用に修正///////////////////////////////////////////////////////////////////
+    // webpFrames があればアニメーションコマ送り、なければフォールバック（pokeEl）を描画
 
-        // ポケモンの大きさ（pokeSize）：canvas.width * 0.4（画面幅の40%の大きさにする）
-        const pokeSize = canvas.width * 0.4;
-        // 横位置（x）：(canvas.width - pokeSize) / 2（左右の真ん中に置く）
-        const x = (canvas.width - pokeSize) / 2;
-        // 縦位置（y）：canvas.height - pokeSize - (canvas.height * 0.05)（一番下から少しだけ浮かせる）
-        const y = canvas.height - pokeSize - (canvas.height * 0.05);
+    // 1. 描画サイズと位置は共通なので先に計算しておく
+    const pokeSize = canvas.width * 0.4;
+    const x = (canvas.width - pokeSize) / 2;
+    const y = canvas.height - pokeSize - (canvas.height * 0.05);
 
-        // ctx.drawImageブラウザにもともとある標準命令（Web API）
-        ctx.drawImage(pokeEl, x, y, pokeSize, pokeSize);
-        // ctx.drawImage( 画像 , 横位置x , 縦位置y , 横幅 , 縦幅 )
+    // 2. アニメーションフレームがあるか、従来の静止画かで分岐する
+    if (webpFrames.length > 0) {
+        // 【アニメーション描画】約80msごとにコマ番号を進める
+        const now = performance.now();
+        if (now - lastFrameTime >= 80) {
+            frameIndex = (frameIndex + 1) % webpFrames.length;
+            lastFrameTime = now;
+        }
+        ctx.drawImage(webpFrames[frameIndex], x, y, pokeSize, pokeSize);
+
+    } else {
+        // 【フォールバック描画】ImageDecoder非対応ブラウザ用（従来の処理）
+
+        if (pokemonSpriteImg && pokemonSpriteImg.complete && pokemonSpriteImg.naturalWidth > 0) {
+            ctx.drawImage(pokemonSpriteImg, x, y, pokeSize, pokeSize);
+        }
     }
+
+    // ////////////////////////////////////////////////////////////////////////////
+
+
     // 次のフレーム（約1/60秒後）を予約
     // requestAnimationFrameブラウザにもともとある標準命令（Web API）
     animationId = requestAnimationFrame(drawLoop);
@@ -509,3 +529,39 @@ function setupRecorder() {
 };
 // --------------------------------------------------------------------------------------------
 
+
+
+// アニメーションWebPを全フレーム分解して配列に格納する関数////////////////////////////////////////
+async function loadAnimatedWebP(url) {
+    // 1. 非対応ブラウザ（古いiOS Safariなど）なら何もせず終了（安全装置）
+    if (!("ImageDecoder" in window)) {
+        return;
+    }
+
+    // 2. すでに前のポケモンのフレームが残っていたらメモリ解放して空にする
+    webpFrames.forEach(frame => frame.close());
+    webpFrames = [];
+    frameIndex = 0;
+
+    try {
+        // 3. URLから画像データを取得し、デコーダーを初期化
+        const response = await fetch(url);
+        const decoder = new ImageDecoder({
+            data: response.body,
+            type: "image/webp"
+        });
+
+        // 4. トラック情報の準備完了を待ち、総フレーム数を取得
+        await decoder.tracks.ready;
+        const frameCount = decoder.tracks.selectedTrack.frameCount;
+
+        // 5. 1コマずつデコードして配列に追加
+        for (let i = 0; i < frameCount; i++) {
+            const result = await decoder.decode({ frameIndex: i });
+            webpFrames.push(result.image);
+        }
+    } catch (err) {
+        console.warn("WebPのデコードに失敗（静止画にフォールバックします）:", err);
+    }
+}
+// /////////////////////////////////////////////////////////////////////////////////

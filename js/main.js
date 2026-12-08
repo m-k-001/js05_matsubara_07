@@ -446,9 +446,9 @@ function drawLoop() {
 
     // 2. アニメーションフレームがあるか、従来の静止画かで分岐する
     if (webpFrames.length > 0) {
-        // 【アニメーション描画】約80msごとにコマ番号を進める
+        // 【アニメーション描画】約35msごとにコマ番号を進める
         const now = performance.now();
-        if (now - lastFrameTime >= 80) {
+        if (now - lastFrameTime >= 35) {    // ← フレームレート
             frameIndex = (frameIndex + 1) % webpFrames.length;
             lastFrameTime = now;
         }
@@ -535,9 +535,7 @@ function setupRecorder() {
 async function loadAnimatedWebP(url) {
     // 1. 非対応ブラウザ（古いiOS Safariなど）なら何もせず終了（安全装置）
     if (!("ImageDecoder" in window)) {
-        // ////////////////////////////////////////
-        alert("【診断1】ImageDecoderに非対応のブラウザです");
-        // ///////////////////////////////////////////
+        
         return;
     }
 
@@ -565,14 +563,8 @@ async function loadAnimatedWebP(url) {
             webpFrames.push(result.image);
         }
 
-        // ★診断2：何コマ読み込めたか表示
-        alert("【診断2】デコード成功！コマ数: " + webpFrames.length);
-
 
     } catch (err) {
-
-        // ★診断3：エラーが起きた場合、その理由を画面に表示
-        alert("【診断3】エラー発生: " + err.name + " / " + err.message);
 
         console.warn("WebPのデコードに失敗（静止画にフォールバックします）:", err);
     }

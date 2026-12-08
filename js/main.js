@@ -448,7 +448,7 @@ function drawLoop() {
     if (webpFrames.length > 0) {
         // 【アニメーション描画】約35msごとにコマ番号を進める
         const now = performance.now();
-        if (now - lastFrameTime >= 35) {    // ← フレームレート
+        if (now - lastFrameTime >= 25) {    // ← フレームレート
             frameIndex = (frameIndex + 1) % webpFrames.length;
             lastFrameTime = now;
         }

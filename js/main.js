@@ -546,8 +546,9 @@ async function loadAnimatedWebP(url) {
     try {
         // 3. URLから画像データを取得し、デコーダーを初期化
         const response = await fetch(url);
+        const buffer = await response.arrayBuffer();
         const decoder = new ImageDecoder({
-            data: response.body,
+            data: buffer,
             type: "image/webp"
         });
 

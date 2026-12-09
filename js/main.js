@@ -18,6 +18,7 @@
 // ・WebPを動画撮影時もアニメーションさせるための変数
 // **********************************
 
+
 // カメラ映像と合成するためのポケモン画像の変数---------
 let pokemonSpriteImg = null;
 // --------------------------------
@@ -125,13 +126,21 @@ let frameIndex = 0;      // 現在表示しているコマの番号
 
 // *****************************
 // 各イベント
+// ・ポケモンカード呼び込み
 // ・初期表示の切り替え
 // ・最初に戻るボタンを押した処理
 // ・アングル決定時の表示
-// ・ポケモンを「呼び出す」ボタンが押されたときの処理
-//    （Canvas描画用の Image オブジェクトを裏側で生成）
+// ・ポケモンカードを選んだときの処理
+//  （Canvas描画用の Image オブジェクトを裏側で生成）
+//      ※ 注仕様変更前の処理コメントアウト済み
+//      ※・ポケモンを「呼び出す」ボタンが押されたときの処理
+//      ※（Canvas描画用の Image オブジェクトを裏側で生成）
 // ・録画ボタン（#start-rec-btn）が押されたときの処理
 // ******************************
+
+// ポケモンカード呼び込み--------------------------------------
+document.addEventListener("DOMContentLoaded", pokeCardData);
+// ----------------------------------------------------------
 
 // 初期表示の切り替え------------------------------------
 // 「カメラを起動する」ボタンを押すと
@@ -187,6 +196,52 @@ $("#angle-select").on("change", function () {
 // -------------------------------------------
 
 
+
+// ポケモンカードを選んだときの処理--------------------------------------
+// $(A).on("click", B, C) のように引数を3つにする書き方がある
+// A が親要素、B が実際にクリック対象にしたい要素（絞り込み用のセレクタ（文字列））、C が実行する関数
+$("#poke_container").on("click", ".poke_card", function () {
+    // 他のカードの選択を解除
+    $('.poke_card').removeClass('is-selected');
+    // クリックされたカード（this）を選択状態にする
+    $(this).addClass('is-selected');
+
+    // クリックされたカードに埋め込まれている画像URL
+    const image = $(this).data("url");
+
+    // Canvas描画用の Image オブジェクトを裏側で生成して、メモリ上に準備
+    // 必ず次の順番
+    // 1. 新しい画像オブジェクトを作る（ここでは let を書かない！）
+    // JavaScriptのメモリ（頭の中）に、新しい画像オブジェクト（画像を入れるための専用の箱）を作成
+    // HTMLでいう <img> タグを裏側で1つ生成するのと同じ意味
+    // なぜ画面の $("#pokemon-img") をそのまま使わないのか？
+    // <canvas> に絵を描く命令（ctx.drawImage(...)）は、
+    // JavaScriptが扱える「画像オブジェクト（HTMLImageElement）」を渡すのが一番スムーズで高速なため、
+    // 描画専用の画像データを1つ用意
+    // なぜここで let を書かないのか？
+    // .then(function(response) { ... }) の { } の中で let を付けて変数を宣言すると、
+    // その変数はこの { } の中だけの寿命（ローカルスコープ）になり、処理が終わった瞬間に消えてしまうため
+    pokemonSpriteImg = new Image();
+
+    // 2. 録画時のセキュリティエラーを防ぐ許可証を付ける（必ず .src より前！）
+    // crossOrigin = "Anonymous"で許可証（CORS設定）を付与
+    // ブラウザには厳しいセキュリティ機能があり、別のサイトの画像を許可設定なしで使うとエラーの原因になる
+    // 画像のダウンロードが始まってから許可証を付けても手遅れになるため、
+    // 「ダウンロードを始める前に、まず許可モードをONにする」という順番が必須
+    pokemonSpriteImg.crossOrigin = "Anonymous";
+
+    // 3. ポケモンの後ろ姿URLをセットして読み込みを開始する
+    // この1行が実行された瞬間に、ブラウザが裏側でインターネット経由の画像ダウンロードを開始
+    pokemonSpriteImg.src = image;
+
+    // WebP用に追加/////////////////////////////
+    loadAnimatedWebP(image);
+    // /////////////////////////////
+});
+// ----------------------------------------------------------------------------
+
+
+// 設計変更前の処理 参考用に保存
 // ポケモンを「呼び出す」ボタンが押されたときの処理---------------
 // 講義のコード参照
 // 講義のaxiosは、Promise（プロミス）で書かれている
@@ -195,28 +250,28 @@ $("#angle-select").on("change", function () {
 // Axios「特有」の部分は、axios.get(url) という命令の名前と
 // 成功したときの response の中に、response.data という名前でデータが入っていることだけ
 // それ以外の .then() .catch() .finally() で数珠つなぎにする部分は、すべてJavaScript共通のルール
-$("#search-btn").on("click", function () {
+// $("#search-btn").on("click", function () {
 
-    const pokemonId = $("#pokemon-input").val();
+    // const pokemonId = $("#pokemon-input").val();
 
     // 図鑑番号を入れずに「呼び出す」ボタンを押されたとき用のエラー防止処理
-    if (!pokemonId) {
-        alert("図鑑番号を入力してください！");
-        return; // ここで処理をストップする
-    }
+    // if (!pokemonId) {
+        // alert("図鑑番号を入力してください！");
+        // return; // ここで処理をストップする
+    // }
 
-    const url = "https://pokeapi.co/api/v2/pokemon/" + pokemonId;
+    // const url = "https://pokeapi.co/api/v2/pokemon/" + pokemonId;
 
-    axios
-        .get(url)
-        .then(function (response) {
-            console.log(response);
-            const name = response.data.name;
-            const image = response.data.sprites.versions['generation-ix'].champions.back_default
+    // axios
+        // .get(url)
+        // .then(function (response) {
+            // console.log(response);
+            // const name = response.data.name;
+            // const image = response.data.sprites.versions['generation-ix'].champions.back_default
 
-            $("#pokemon-name").text(name);
+            // $("#pokemon-name").text(name);
             // attr() メソッドは、HTML要素の属性を取得・追加・変更
-            $("#pokemon-img").attr("src", image);
+            // $("#pokemon-img").attr("src", image);
 
             // Canvas描画用の Image オブジェクトを裏側で生成して、メモリ上に準備
             // 必ず次の順番
@@ -230,32 +285,35 @@ $("#search-btn").on("click", function () {
             // なぜここで let を書かないのか？
             // .then(function(response) { ... }) の { } の中で let を付けて変数を宣言すると、
             // その変数はこの { } の中だけの寿命（ローカルスコープ）になり、処理が終わった瞬間に消えてしまうため
-            pokemonSpriteImg = new Image();
+
+            // pokemonSpriteImg = new Image();
 
             // 2. 録画時のセキュリティエラーを防ぐ許可証を付ける（必ず .src より前！）
             // crossOrigin = "Anonymous"で許可証（CORS設定）を付与
             // ブラウザには厳しいセキュリティ機能があり、別のサイトの画像を許可設定なしで使うとエラーの原因になる
             // 画像のダウンロードが始まってから許可証を付けても手遅れになるため、
             // 「ダウンロードを始める前に、まず許可モードをONにする」という順番が必須
-            pokemonSpriteImg.crossOrigin = "Anonymous";
+
+            // pokemonSpriteImg.crossOrigin = "Anonymous";
 
             // 3. ポケモンの後ろ姿URLをセットして読み込みを開始する
             // この1行が実行された瞬間に、ブラウザが裏側でインターネット経由の画像ダウンロードを開始
-            pokemonSpriteImg.src = image;
+
+            // pokemonSpriteImg.src = image;
 
             // WebP用に追加/////////////////////////////
-            loadAnimatedWebP(image);
+            // loadAnimatedWebP(image);
             // /////////////////////////////
 
-        })
-        .catch(function (error) {
-            console.log(error);
-        })
-        .finally(function () {
-            console.log("done!");
-        });
+        // })
+        // .catch(function (error) {
+            // console.log(error);
+        // })
+        // .finally(function () {
+            // console.log("done!");
+        // });
 
-});
+// });
 // -------------------------------------------------------------------------------
 
 
@@ -321,12 +379,14 @@ $("#start-rec-btn").on("click", function () {
 // ・カメラ映像とポケモンの後ろ姿をリアルタイムで合成し続ける関数：drawLoop()
 // ・録画機（MediaRecorder）の初期設定と、録画完了後の動画生成処理を予約する関数
 // ・アニメーションWebPを全フレーム分解して配列に格納する関数
+// ・ポケモンカード呼び込み関数
 // ************************************************************************
+
 
 // カメラを起動する関数------------------------------------
 function startCamera() {
     if (!pokemonSpriteImg) {
-        alert("図鑑番号を入力してください");
+        alert("ポケモンを選んでください");
         return; // ここで処理をストップする
     }
 
@@ -580,3 +640,45 @@ async function loadAnimatedWebP(url) {
     }
 }
 // /////////////////////////////////////////////////////////////////////////////////
+
+
+
+// ポケモンカード呼び込み関数--------------------------------------
+async function pokeCardData() {
+
+    const pokeNumberDatas = [658, 448, 778, 6, 197, 700, 445, 887, 282, 94, 136, 25];
+
+    let html = "";
+
+    for (const pokeNumberData of pokeNumberDatas) {
+
+        let url = "https://pokeapi.co/api/v2/pokemon/" + pokeNumberData;
+
+        let url_name = "https://pokeapi.co/api/v2/pokemon-species/" + pokeNumberData;
+
+        try {
+            const response = await axios.get(url);
+            const response_name = await axios.get(url_name);
+            const name = response_name.data.names[9].name;
+            const imageFront = response.data.sprites.versions['generation-ix'].champions.front_default;
+            const image = response.data.sprites.versions['generation-ix'].champions.back_default;
+
+            html += `
+                <div class="poke_card" data-url="${image}">
+                <div class="poke_card_img"><img src="${imageFront}" alt=""></div>
+                <div class="poke_card_name">${name}</div>
+                </div>
+                `;
+
+            // console.log(response);
+            console.log(response_name);
+
+        } catch (error) {
+            console.log(error);
+        }
+    }
+    $("#poke_container").html(html);
+};
+// -----------------------------------------------------------------------------
+
+

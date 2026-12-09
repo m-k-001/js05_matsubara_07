@@ -1,8 +1,21 @@
-
 /* ポケモンカード */
 /* ---------------------------------------------------------- */
 
 /* 最初の画面 */
+.section-title {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 0 14px;
+    padding-left: 12px;
+    border-left: 5px solid #E60012;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1E293B;
+    letter-spacing: 0.04em;
+    box-sizing: border-box;
+}
+
+
 #screen-select {
     display: flex;
     flex-direction: column;
@@ -12,6 +25,22 @@
     padding: 24px 16px;
     min-height: 100vh;
     box-sizing: border-box;
+
+  margin: 0;
+    padding: 0;
+    border-top: 10px solid #E60012; /* 上の赤バーを少し太く（6px → 10px） */
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: linear-gradient(
+        135deg,
+        #ECEFF4 0%,
+        #ECEFF4 45.7%,
+        #CBD5E1 45.7%, /* 背景に自然になじむ淡いスモーキーピンク系ライン */
+        #CBD5E1 46.3%,
+        #F8FAFC 46.3%,
+        #F8FAFC 100%
+    );
+
 }
 
 
@@ -36,12 +65,14 @@
     box-sizing: border-box;
     border-radius: 16px;
     cursor: pointer;
-    
+
     /* クリーンな白カード */
     background-color: #FFFFFF;
     border: 2.5px solid #E2E8F0;
-    
+
     transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+
+    box-shadow: 0 3px 0 #CBD5E1;
 }
 
 
@@ -91,19 +122,19 @@
 }
 
 
-.poke_card.is-selected{
+.poke_card.is-selected {
     transform: translateY(-4px);
     background-color: #FFF1F2;
     border-color: #EF4444;
-    box-shadow: 0 6px 14px rgba(239, 68, 68, 0.8);
+    box-shadow: 0 4px 0 #EF4444, 0 8px 16px rgba(239, 68, 68, 0.25);
 }
 
-.poke_card.is-selected .poke_card_img { 
-    background-color: #FFFFFF; 
+.poke_card.is-selected .poke_card_img {
+    background-color: #FFFFFF;
 }
 
-.poke_card.is-selected .poke_card_img img { 
-    transform: scale(1.1); 
+.poke_card.is-selected .poke_card_img img {
+    transform: scale(1.1);
 }
 
 
@@ -208,86 +239,85 @@ body {
     max-height: 65vh;
     margin: 0 auto;
     background: #000;
-}
-
-
-#camerawork-desc,
-#angle-select,
-#quality-select,
-#to-camera-btn{
-    width: 100%; 
-    max-width: 360px; 
-    box-sizing: border-box;
-}
-
-#angle-select,
-#quality-select{
-    font-size: 16px;
-    width: 100%; 
-    max-width: 360px; 
-    margin-top: 12px; 
-    padding: 12px 14px; 
-    border-radius: 12px; 
-    border: 2px solid #E2E8F0; 
-    background-color: #FFFFFF; 
-    color: #1E293B; 
-    box-sizing: border-box;
-}
-
-#to-camera-btn{
-    width: 100%; 
-    max-width: 360px; 
-    margin-top: 18px; 
-    padding: 15px; 
-    border: none; 
-    border-radius: 999px; 
-    background-color: #EF4444; 
-    color: #FFFFFF; 
-    font-size: 16px; 
-    font-weight: 700; 
-    cursor: pointer;
-}
-
-#screen-result{
-    max-width: 360px; 
-    margin: 0 auto; 
-    padding: 24px 16px; 
-    box-sizing: border-box;
-}
-
-#result-video{
-    width: 100%; 
+    width: 100%;
     border-radius: 16px;
 }
 
-#download-link{
-    display: block; 
-    width: 100%; 
-    box-sizing: border-box; 
-    margin-top: 16px; 
-    padding: 15px; 
-    border-radius: 999px; 
-    background-color: #EF4444; 
-    color: #FFFFFF; 
-    font-size: 16px; 
-    font-weight: 700; 
-    text-align: center; 
-    text-decoration: none; 
+
+
+
+#angle-select,
+#quality-select {
+    font-size: 16px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #E2E8F0;
+    background-color: #FFFFFF;
+    color: #1E293B;
+    box-sizing: border-box;
+}
+
+#to-camera-btn {
+    width: 100%;
+    max-width: 360px;
+    margin-top: 18px;
+    padding: 15px;
+    border: none;
+    border-radius: 999px;
+    background-color: #EF4444;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+
+    box-shadow: 0 4px 0 #B91C1C;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#to-camera-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #B91C1C;
+}
+
+#screen-result {
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    box-sizing: border-box;
+}
+
+
+
+#download-link {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 999px;
+    background-color: #EF4444;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
 }
 
-#retry-btn{
-    display: block; 
-    width: 100%; 
-    box-sizing: border-box; 
-    margin-top: 12px; 
-    padding: 13px; 
-    border-radius: 999px; 
-    background-color: #FFFFFF; 
-    color: #475569; 
-    border: 2px solid #E2E8F0; 
-    font-size: 15px; 
-    font-weight: 700; 
+#retry-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 13px;
+    border-radius: 999px;
+    background-color: #FFFFFF;
+    color: #475569;
+    border: 2px solid #E2E8F0;
+    font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
 }
-

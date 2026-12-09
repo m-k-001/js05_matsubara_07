@@ -209,3 +209,85 @@ body {
     margin: 0 auto;
     background: #000;
 }
+
+
+#camerawork-desc,
+#angle-select,
+#quality-select,
+#to-camera-btn{
+    width: 100%; 
+    max-width: 360px; 
+    box-sizing: border-box;
+}
+
+#angle-select,
+#quality-select{
+    font-size: 16px;
+    width: 100%; 
+    max-width: 360px; 
+    margin-top: 12px; 
+    padding: 12px 14px; 
+    border-radius: 12px; 
+    border: 2px solid #E2E8F0; 
+    background-color: #FFFFFF; 
+    color: #1E293B; 
+    box-sizing: border-box;
+}
+
+#to-camera-btn{
+    width: 100%; 
+    max-width: 360px; 
+    margin-top: 18px; 
+    padding: 15px; 
+    border: none; 
+    border-radius: 999px; 
+    background-color: #EF4444; 
+    color: #FFFFFF; 
+    font-size: 16px; 
+    font-weight: 700; 
+    cursor: pointer;
+}
+
+#screen-result{
+    max-width: 360px; 
+    margin: 0 auto; 
+    padding: 24px 16px; 
+    box-sizing: border-box;
+}
+
+#result-video{
+    width: 100%; 
+    border-radius: 16px;
+}
+
+#download-link{
+    display: block; 
+    width: 100%; 
+    box-sizing: border-box; 
+    margin-top: 16px; 
+    padding: 15px; 
+    border-radius: 999px; 
+    background-color: #EF4444; 
+    color: #FFFFFF; 
+    font-size: 16px; 
+    font-weight: 700; 
+    text-align: center; 
+    text-decoration: none; 
+    cursor: pointer;
+}
+
+#retry-btn{
+    display: block; 
+    width: 100%; 
+    box-sizing: border-box; 
+    margin-top: 12px; 
+    padding: 13px; 
+    border-radius: 999px; 
+    background-color: #FFFFFF; 
+    color: #475569; 
+    border: 2px solid #E2E8F0; 
+    font-size: 15px; 
+    font-weight: 700; 
+    cursor: pointer;
+}
+

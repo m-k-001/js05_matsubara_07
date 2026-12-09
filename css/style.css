@@ -1,32 +1,26 @@
-#screen-camera,
-#screen-result {
-    display: none;
-}
-
-/* カメラの映像は <canvas> に描き写して見せるため、元の <video> が画面に見えている必要なし */
-#camera-video {
-    display: none;
-}
-
-#merge-canvas,
-#result-video {
-    max-width: 100%;
-    height: auto;
-}
 
 /* ポケモンカード */
 /* ---------------------------------------------------------- */
 
+/* 最初の画面 */
 #screen-select {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     background-color: #FFFFFF;
     padding: 24px 16px;
     min-height: 100vh;
+    box-sizing: border-box;
 }
+
+
 
 #poke_container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
+    width: 100%;
     max-width: 360px;
     margin: 0 auto;
 }
@@ -104,6 +98,15 @@
     box-shadow: 0 6px 14px rgba(239, 68, 68, 0.8);
 }
 
+.poke_card.is-selected .poke_card_img { 
+    background-color: #FFFFFF; 
+}
+
+.poke_card.is-selected .poke_card_img img { 
+    transform: scale(1.1); 
+}
+
+
 /* マウス操作ができるPC環境だけホバー演出を有効にする（スマホのホバー残り防止） */
 @media (hover: hover) {
     .poke_card:hover {
@@ -123,18 +126,6 @@
 
 
 /* --------------------------------------------------------- */
-
-/* 最初の画面 */
-#screen-select {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-#pokemon-input {
-    width: 250px;
-}
 
 
 
@@ -217,20 +208,4 @@ body {
     max-height: 65vh;
     margin: 0 auto;
     background: #000;
-}
-
-
-/* 撮影中もアニメーションを止めないための小さな工夫 */
-/* WebP画像のポケモン用 */
-/* ブラウザには、「display: none で完全に隠された <img> は、
-節約のためにアニメーションを止めてしまう」という性質がある */
-/* そこで、「撮影画面に移ったときだけ、画面の隅っこ（1px×1pxで透明）に置いて生かしておく」という工夫 */
-.anim-keep {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    opacity: 0.01;
-    pointer-events: none;
 }

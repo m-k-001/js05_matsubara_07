@@ -3,13 +3,13 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 50px;
+    height: 40px;
     background-color: #E60012;
 }
 
 .logo_img{
-    height: 30px;
-    padding-top: 5px;
+    height: 25px;
+    padding-top: 3px;
 }
 
 
@@ -27,7 +27,7 @@
     padding-left: 12px;
     padding-bottom: 3px;
     /* border-left: 10px solid #E60012; */
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 800;
     color: #E60012;
     letter-spacing: 0.04em;
@@ -71,15 +71,15 @@
 #poke_container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 10px;
     width: 100%;
-    max-width: 360px;
+    max-width: 300px;
     margin: 0 auto;
 }
 
 .poke_card {
     width: 100%;
-    height: 118px;
+    height: 100px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -106,8 +106,8 @@
 
 /* キャラクターの背景 */
 .poke_card_img {
-    width: 70px;
-    height: 70px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     background-color: #F8FAFC;
     display: flex;
@@ -129,7 +129,7 @@
 
 /* 名前プレート */
 .poke_card_name {
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 700;
     color: #FFFFFF;
     background-color: #EF4444;

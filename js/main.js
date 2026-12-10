@@ -33,10 +33,10 @@ const CAMERAWORK_RECIPES = {
         title: "ゆっくり前進",
         description: "ポケモンの背中を追いかけながら、ゆっくり歩こう",
         steps: [
-            " 準備ができたら撮影を開始",
-            "【1/3】ゆっくり前に歩きながら、前方を撮影",
-            "【2/3】地面を撮影",
-            "【3/3】再び、ゆっくり前に歩きながら、前方を撮影"
+            " 撮影は全部で３回（各３秒）/ 最初は、ゆっくり前に歩きながら前方を撮影",
+            "【1/3】3秒 ゆっくり前に歩きながら、前方を撮影",
+            "【2/3】3秒 地面を撮影",
+            "【3/3】3秒 再び、ゆっくり前に歩きながら、前方を撮影"
         ],
         duration: [0, 3, 3, 3]
     },
@@ -44,10 +44,10 @@ const CAMERAWORK_RECIPES = {
         title: "観察",
         description: "ポケモンと色々なものを観察しましょう",
         steps: [
-            "【準備ができたら撮影を開始",
-            "【1/3】対象物の全体をロングで",
-            "【2/3】対象物の特徴的な部分を左側からミドルで",
-            "【3/3】対象物の特徴的な部分を右側からガン寄りで"
+            "【撮影は全部で３回（各３秒）/ 最初は、対象物の全体をロングで",
+            "【1/3】3秒 対象物の全体をロングで",
+            "【2/3】3秒 対象物の特徴的な部分を左側からミドルで",
+            "【3/3】3秒 対象物の特徴的な部分を右側からガン寄りで"
         ],
         duration: [0, 3, 3, 3]
     }
@@ -328,6 +328,9 @@ $("#start-rec-btn").on("click", function () {
     currentStep++;  // 最初は 0 → 1 になる
     const recipe = CAMERAWORK_RECIPES[selectedAngle];
     const stepText = recipe.steps[currentStep];
+
+    const stepTextNext = recipe.steps[currentStep + 1];
+
     let timeLeft = recipe.duration[currentStep];
 
     // 録画の「開始（start）」または「再開（resume）」
@@ -357,7 +360,7 @@ $("#start-rec-btn").on("click", function () {
             // まだ次のカットが残っている場合
             if (currentStep < 3) {
                 mediaRecorder.pause();  // 録画を一時停止
-                $("#guide-text").text("カット" + currentStep + "完了！次の準備ができたらボタンを押してください");
+                $("#guide-text").html(`カット ${currentStep} 完了！次は${stepTextNext} <br> 準備ができたらボタンを押してください`);
                 $("#start-rec-btn").prop("disabled", false).text((currentStep + 1) + "カット目を撮影開始");
             } else {
                 $("#guide-text").text("撮影完了！動画を生成中...");

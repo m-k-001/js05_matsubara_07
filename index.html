@@ -16,11 +16,18 @@
 </head>
 
 <body>
+   
+        <div class="logo">
+            <img class="logo_img" src="./img/logo.png" alt="">
+        </div>
+
     <!-- ポケモン呼び出し画面 -->
     <!-- 撮影するポケモンを選び、おすすめのカメラワークを確認 -->
     <div id="screen-select">
 
-        <h2 class="section-title">相棒をえらぶ</h2>
+        
+
+        <h2 class="section-title">撮影の相棒を選びましょう</h2>
 
         <div id="poke_container"></div>
 
@@ -40,16 +47,16 @@
 
         <!-- アングル選択UI -->
         <select id="angle-select">
-            <option value="" disabled selected>カメラアングルを選択</option>
-            <option value="forward">前進</option>
+            <option value="" disabled selected>シチュエーションを選択</option>
+            <option value="forward">散歩</option>
             <option value="tilt_up">観察</option>
         </select>
 
         <!-- 「画質（L・M・S）」選択機能 -->
         <select id="quality-select">
-            <option value="high">High（高画質：1920×1080）</option>
-            <option value="medium" selected>Medium（標準：1280×720）</option>
-            <option value="low">Low（軽量：640×480）</option>
+            <option value="high">撮影画質（高：1920×1080）</option>
+            <option value="medium" selected>撮影画質（中：1280×720）</option>
+            <option value="low">撮影画質（低：640×480）</option>
         </select>
 
         <!-- 「カメラを起動する」ボタン -->

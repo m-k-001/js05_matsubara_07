@@ -1,3 +1,20 @@
+
+.logo{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 50px;
+    background-color: #E60012;
+}
+
+.logo_img{
+    height: 30px;
+    padding-top: 5px;
+}
+
+
+
+
 /* ポケモンカード */
 /* ---------------------------------------------------------- */
 
@@ -6,49 +23,55 @@
     width: 100%;
     max-width: 360px;
     margin: 0 0 14px;
+    padding-top: 10px;
     padding-left: 12px;
-    border-left: 5px solid #E60012;
+    padding-bottom: 3px;
+    /* border-left: 10px solid #E60012; */
     font-size: 16px;
     font-weight: 800;
-    color: #1E293B;
+    color: #E60012;
     letter-spacing: 0.04em;
     box-sizing: border-box;
+    text-align: center;
+    border-bottom: 2px solid #E60012;
 }
 
 
 #screen-select {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* justify-content: center; */
     align-items: center;
     background-color: #FFFFFF;
     padding: 24px 16px;
     min-height: 100vh;
     box-sizing: border-box;
 
-  margin: 0;
+    margin: 0;
     padding: 0;
-    border-top: 10px solid #E60012; /* 上の赤バーを少し太く（6px → 10px） */
+    /* border-top: 10px solid #E60012; */
     min-height: 100vh;
     box-sizing: border-box;
     background: linear-gradient(
         135deg,
-        #ECEFF4 0%,
-        #ECEFF4 45.7%,
-        #CBD5E1 45.7%, /* 背景に自然になじむ淡いスモーキーピンク系ライン */
+        #F8FAFC 0%,
+        #ECEFF4 46.0%,
+        #CBD5E1 46.0%, /* 背景に自然になじむ淡いスモーキーピンク系ライン */
         #CBD5E1 46.3%,
         #F8FAFC 46.3%,
-        #F8FAFC 100%
+        #CBD5E1 100%
     );
 
 }
 
 
 
+
+
 #poke_container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    gap: 12px;
     width: 100%;
     max-width: 360px;
     margin: 0 auto;
